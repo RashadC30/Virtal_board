@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Board | Collaborative Drawing Space</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://socket.io"></script>
+</head>
+<body>
+    <header class="toolbar">
+        <div class= "brand">Virtual Board</div>
+
+        <div class="tools">
+            <label title="Brush Colors">
+                <input type="color" id="colorPicker" value="#00FFFF">
+            </label>
+
+            <label class="size-control" title="Brush Size">
+                <span>Size: </span>
+                <input type="range" id="brush-size" min="2.5" max="25" value="5">
+            </label>
+
+            <button type="button" id="clear-btn" class="danger">Clear</button>
+            <button type="button" id="eraser-btn">Eraser</button>
+            <button type="button" id="save-btn" class="success">Save</button>
+            <button type="button" id="export-btn" class="primary">Export PNG</button>
+        </div>
+    </header>
+
+    <canvas id="whiteboard"></canvas>
+
+    <script>
+        const socket = io();
+        const canvas = document.getElementById("whiteboard");
+        const ctx = canvas.getContext("2d")
+
+        const colorPicker = document.getElementById("colorPicker")
+        const brushSize = document.getElementById("brush-size");
+        const eraserBtn = document.getElementById("eraser-btn");
+        const clearBtn = document.getElementById("clear-btn");
+        const exportBtn = document.getElementById("export-btn");
+        const saveBtn = document.getElementById("save-btn");
+        const saveToast = document.getElementById("save-toast");
+
+        const BOARD_BG = "#0f172a"
+        let isDrawing = false
+        let isEraser = false
+        let lastX = 0
+        let lastY = 0
+
+        function resizeCanvas() {
+            // Preserve current drawing before resizing
+            const temp = ctx.getImageData(0, 0, canvas.width || 1, canvas.height || 1)
+            canvas.width = window.innerWidth
+            canvas.height = window.innerHeight
+            ctx.fillStyle = BOARD_BG
+            ctx.fillRect(0, 0, canvas.width, canvas.height)
+            ctx.putImageData(temp, 0, 0)
+        }
+
+        window.addEventListener("resize", resizeCanvas)
+        resizeCanvas()
+
+        function drawLine(x0, y0, x1, y1, color, size, emitEvent = false):
+            ctx.beginPath()
+            ctx.moveTo(x0, y0)
+            ctx.lineTo(x1, y1)
+            ctx.strokeStyle = color
+            ctx.lineWidth = size
+            ctx.lineCap = "round"
+            ctx.lineJoin = "round"
+            ctx.stroke()
+            ctx.closePath()
+
+            if (emitEvent) {
+                socket.emit("draw_stroke", { x0,y0, x1, y1, color size, })
+            }
+        
+        function getCoords(e) {
+            const clientX = e.touches ? e.touche.clientX : e.clientX
+            const clientY = e.touches ? e.touche.clientY : e.clientY
+            return [clientX, clientY]
+        }
+
+        function startDraw(e) {
+            isDrawing = true
+            [lastX, lastY] = getCoords(e)
+        }
+
+        function moveDraw(e) {
+            if (!isDrawing) return
+            e.preventDefault()
+            const [x, y] = getCoords(e)
+            const activeColor = isEraser ? BOARD_BG : colorPicker.value
+            const activeSize = isEraser ? Math.max(16, brushSize.value * 2) : brushSize.value
+
+            drawLine(lastX, lastY, x, y, activeColor, activeSize, true)
+            [lastX, lastY] = [x, y]
+        }
+
+        function stopDraw() {
+            isDrawing = false
+        }
+
+        function showToast(message) {
+            saveToast.textContent = message;
+            saveToast.classList.add("show");
+            setTimeout(() => saveToast.classList.remove("show"), 2000);
+        }
+
+        // Toolbar controls
+        // Save canvas snapshot to browser storage
+        saveBtn.addEventListener("click", () => {
+            const dataURL = canvas.toDataURL("image/png");
+            localStorage.setItem("syncboard_saved_canvas", dataURL);
+            showToast("Board saved locally!");
+        });
+
+        // Restore saved canvas if one exists when opening the page
+        const savedCanvas = localStorage.getItem("syncboard_saved_canvas");
+        if (savedCanvas) {
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0);
+            img.src = savedCanvas;
+        }
+    </script>
+</body>
+</html>
