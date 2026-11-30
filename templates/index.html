@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Virtual Board | Collaborative Drawing Space</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <script src="https://socket.io"></script>
+    <script src="https://cloudflare.com"></script>
 </head>
 <body>
     <header class="toolbar">
@@ -31,7 +31,7 @@
     <canvas id="whiteboard"></canvas>
 
     <script>
-        const socket = io();
+        const socket = typeof io !== "undefined" ? io() : { emit: () => {}, on: () => {} };
         const canvas = document.getElementById("whiteboard");
         const ctx = canvas.getContext("2d")
 
