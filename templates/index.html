@@ -33,9 +33,9 @@
     <script>
         const socket = typeof io !== "undefined" ? io() : { emit: () => {}, on: () => {} };
         const canvas = document.getElementById("whiteboard");
-        const ctx = canvas.getContext("2d")
+        const ctx = canvas.getContext("2d");
 
-        const colorPicker = document.getElementById("colorPicker")
+        const colorPicker = document.getElementById("colorPicker");
         const brushSize = document.getElementById("brush-size");
         const eraserBtn = document.getElementById("eraser-btn");
         const clearBtn = document.getElementById("clear-btn");
@@ -43,65 +43,65 @@
         const saveBtn = document.getElementById("save-btn");
         const saveToast = document.getElementById("save-toast");
 
-        const BOARD_BG = "#0f172a"
-        let isDrawing = false
-        let isEraser = false
-        let lastX = 0
-        let lastY = 0
+        const BOARD_BG = "#0f172a";
+        let isDrawing = false;
+        let isEraser = false;
+        let lastX = 0;
+        let lastY = 0;
 
         function resizeCanvas() {
             // Preserve current drawing before resizing
-            const temp = ctx.getImageData(0, 0, canvas.width || 1, canvas.height || 1)
-            canvas.width = window.innerWidth
-            canvas.height = window.innerHeight
-            ctx.fillStyle = BOARD_BG
-            ctx.fillRect(0, 0, canvas.width, canvas.height)
-            ctx.putImageData(temp, 0, 0)
+            const temp = ctx.getImageData(0, 0, canvas.width || 1, canvas.height || 1);
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            ctx.fillStyle = BOARD_BG;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.putImageData(temp, 0, 0);
         }
 
-        window.addEventListener("resize", resizeCanvas)
-        resizeCanvas()
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
 
         function drawLine(x0, y0, x1, y1, color, size, emitEvent = false) {
-            ctx.beginPath()
-            ctx.moveTo(x0, y0)
-            ctx.lineTo(x1, y1)
-            ctx.strokeStyle = color
-            ctx.lineWidth = size
-            ctx.lineCap = "round"
-            ctx.lineJoin = "round"
-            ctx.stroke()
-            ctx.closePath()
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = size;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.stroke();
+            ctx.closePath();
 
             if (emitEvent) {
-                socket.emit("draw_stroke", { x0,y0, x1, y1, color, size })
+                socket.emit("draw_stroke", { x0,y0, x1, y1, color, size });
             }
         }
         
         function getCoords(e) {
-            const clientX = e.touches ? e.touches.clientX : e.clientX
-            const clientY = e.touches ? e.touches.clientY : e.clientY
-            return [clientX, clientY]
+            const clientX = e.touches ? e.touches.clientX : e.clientX;
+            const clientY = e.touches ? e.touches.clientY : e.clientY;
+            return [clientX, clientY];
         }
 
         function startDraw(e) {
-            isDrawing = true
-            [lastX, lastY] = getCoords(e)
+            isDrawing = true;
+            [lastX, lastY] = getCoords(e);
         }
 
         function moveDraw(e) {
-            if (!isDrawing) return
-            e.preventDefault()
-            const [x, y] = getCoords(e)
-            const activeColor = isEraser ? BOARD_BG : colorPicker.value
-            const activeSize = isEraser ? Math.max(16, brushSize.value * 2) : brushSize.value
+            if (!isDrawing) return;
+            e.preventDefault();
+            const [x, y] = getCoords(e);
+            const activeColor = isEraser ? BOARD_BG : colorPicker.value;
+            const activeSize = isEraser ? Math.max(16, brushSize.value * 2) : brushSize.value;
 
-            drawLine(lastX, lastY, x, y, activeColor, activeSize, true)
-            [lastX, lastY] = [x, y]
+            drawLine(lastX, lastY, x, y, activeColor, activeSize, true);
+            [lastX, lastY] = [x, y];
         }
 
         function stopDraw() {
-            isDrawing = false
+            isDrawing = false;
         }
 
         function showToast(message) {
@@ -111,25 +111,25 @@
         }
 
         // Mouse & Touch events
-        canvas.addEventListener("mousedown", startDraw)
-        canvas.addEventListener("mousemove", moveDraw)
-        canvas.addEventListener("mouseup", stopDraw)
-        canvas.addEventListener("mouseout", stopDraw)
+        canvas.addEventListener("mousedown", startDraw);
+        canvas.addEventListener("mousemove", moveDraw);
+        canvas.addEventListener("mouseup", stopDraw);
+        canvas.addEventListener("mouseout", stopDraw);
 
-        canvas.addEventListener("touchstart", startDraw, {passive: false})
-        canvas.addEventListener("touchmove", moveDraw, {passive : false})
-        canvas.addEventListener("touchend", stopDraw)
+        canvas.addEventListener("touchstart", startDraw, {passive: false});
+        canvas.addEventListener("touchmove", moveDraw, {passive : false});
+        canvas.addEventListener("touchend", stopDraw);
 
         // Toolbar controls
         eraserBtn.addEventListener("click", () => {
-            isEraser = !isEraser
-            eraserBtn.classList.toggle("active", isEraser)
-        })
+            isEraser = !isEraser;
+            eraserBtn.classList.toggle("active", isEraser);
+        });
 
         colorPicker.addEventListener("input", () => {
-            isEraser = false
-            eraserBtn.classList.remove("active")
-        })
+            isEraser = false;
+            eraserBtn.classList.remove("active");
+        });
         // Save canvas snapshot to browser storage
         saveBtn.addEventListener("click", () => {
             const dataURL = canvas.toDataURL("image/png");
@@ -138,29 +138,29 @@
         });
 
         clearBtn.addEventListener("click", () => {
-            socket.emit("clear_board")
-        })
+            socket.emit("clear_board");
+        });
 
         exportBtn.addEventListener("click", () => {
-            const link = document.createElement("a")
-            link.download = "syncboard-sketch.png"
-            link.href = canvas.toDataURL("image/png")
-            link.click()
-        })
+            const link = document.createElement("a");
+            link.download = "syncboard-sketch.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        });
 
         // Incoming WebSocket Events
         socket.on("draw_stroke", (data) => {
-            drawLine(data.x0, data.y0, data.x1, data.y1, data.color, data.size, false)
-        })
+            drawLine(data.x0, data.y0, data.x1, data.y1, data.color, data.size, false);
+        });
 
         socket.on("load_history", (history) => {
-            history.forEach((s) => drawLine(s.x0, s.y0, s.x1, s.y1, s.color, s.size, false))
-        })
+            history.forEach((s) => drawLine(s.x0, s.y0, s.x1, s.y1, s.color, s.size, false));
+        });
 
         socket.on("clear_board", () => {
-            ctx.fillStyle = BOARD_BG
-            ctx.fillRect(0, 0, canvas.width, canvas.height)
-        })
+            ctx.fillStyle = BOARD_BG;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        });
 
         // Restore saved canvas if one exists when opening the page
         const savedCanvas = localStorage.getItem("syncboard_saved_canvas");
