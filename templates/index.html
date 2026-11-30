@@ -79,8 +79,8 @@
         }
         
         function getCoords(e) {
-            const clientX = e.touches ? e.touche.clientX : e.clientX
-            const clientY = e.touches ? e.touche.clientY : e.clientY
+            const clientX = e.touches ? e.touches.clientX : e.clientX
+            const clientY = e.touches ? e.touches.clientY : e.clientY
             return [clientX, clientY]
         }
 
