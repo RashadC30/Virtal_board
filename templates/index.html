@@ -74,7 +74,7 @@
             ctx.closePath()
 
             if (emitEvent) {
-                socket.emit("draw_stroke", { x0,y0, x1, y1, color size, })
+                socket.emit("draw_stroke", { x0,y0, x1, y1, color, size })
             }
         }
         
