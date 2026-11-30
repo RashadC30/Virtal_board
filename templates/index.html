@@ -141,7 +141,7 @@
             socket.emit("clear_board")
         })
 
-        exportBtn.addEventListener("click", => {
+        exportBtn.addEventListener("click", () => {
             const link = document.createElement("a")
             link.download = "syncboard-sketch.png"
             link.href = canvas.toDataURL("image/png")
