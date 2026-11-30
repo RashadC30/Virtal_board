@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Virtual Board | Collaborative Drawing Space</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="https://socket.io"></script>
 </head>
 <body>
@@ -62,7 +62,7 @@
         window.addEventListener("resize", resizeCanvas)
         resizeCanvas()
 
-        function drawLine(x0, y0, x1, y1, color, size, emitEvent = false):
+        function drawLine(x0, y0, x1, y1, color, size, emitEvent = false): {
             ctx.beginPath()
             ctx.moveTo(x0, y0)
             ctx.lineTo(x1, y1)
@@ -76,6 +76,7 @@
             if (emitEvent) {
                 socket.emit("draw_stroke", { x0,y0, x1, y1, color size, })
             }
+        }
         
         function getCoords(e) {
             const clientX = e.touches ? e.touche.clientX : e.clientX
