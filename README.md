@@ -1,6 +1,6 @@
 # Virtual_board
 
-# SyncBoard — Real-Time Collaborative Virtual Whiteboard
+# Virtual_Board — Real-Time Collaborative Virtual Whiteboard
 
 A full-stack, real-time collaborative drawing application built with **Python, Flask, Flask-SocketIO, and HTML5 Canvas**. Multiple users can sketch simultaneously across browser sessions with instant stroke synchronization, state persistence, and PNG export.
 
@@ -27,7 +27,7 @@ A full-stack, real-time collaborative drawing application built with **Python, F
 ## Project Structure
 
 ```text
-syncboard/
+Virtual_board/
 ├── app.py                  # Flask server & Socket.IO event handlers
 ├── static/
 │   └── style.css           # Floating glassmorphism toolbar & dark-mode canvas UI
@@ -45,7 +45,7 @@ syncboard/
 
    ```bash
    git clone https://github.com
-   cd syncboard
+   cd Virtual_board
    ```
 
 2. **Create and activate a virtual environment:**
